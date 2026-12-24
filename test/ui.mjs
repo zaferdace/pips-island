@@ -1,0 +1,156 @@
+import { createRequire } from "node:module";
+import assert from "node:assert/strict";
+import { levels } from "../engine.mjs";
+const { webkit } = createRequire(import.meta.url)(
+  process.env.PW || "playwright",
+);
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+const server = createServer(async (req, res) => {
+  const file =
+    new URL(req.url, "http://127.0.0.1").pathname.slice(1) || "index.html";
+  if (!/^(?:[\w.-]+|(?:art|voice)\/[\w.-]+)$/.test(file))
+    return res.writeHead(404).end();
+  try {
+    const body = await readFile(file);
+    res.setHeader(
+      "Content-Type",
+      {
+        js: "text/javascript",
+        mjs: "text/javascript",
+        html: "text/html",
+        css: "text/css",
+        webp: "image/webp",
+        mp3: "audio/mpeg",
+        png: "image/png",
+        woff2: "font/woff2",
+        webmanifest: "application/manifest+json",
+      }[file.split(".").pop()] || "application/octet-stream",
+    );
+    res.end(body);
+  } catch {
+    res.writeHead(404).end();
+  }
+});
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const browser = await webkit.launch();
+try {
+  const page = await browser.newPage({
+    viewport: { width: 1024, height: 768 },
+    hasTouch: true,
+  });
+  let bugs = [];
+  page.on("pageerror", (e) => bugs.push(e.message));
+  page.on("response", (r) => {
+    if (r.status() >= 400) bugs.push(r.url());
+  });
+  const go = (id) =>
+    page
+      .locator('[data-id="' + id + '"]')
+      .first()
+      .click({ timeout: 3500 });
+  await page.goto(
+    process.env.URL || "http://127.0.0.1:" + server.address().port + "/",
+  );
+  await page.waitForSelector(".hero", { timeout: 6000 });
+  await page.screenshot({ path: "/private/tmp/pip-home.jpg" });
+  let read = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem("pip.v1.0")));
+  for (let l of levels) {
+    await go("subject:" + Math.floor(l.i / 4));
+    await go("game:" + l.i);
+    await go("level:" + l.id);
+    let q = (await read())[l.id].current.q;
+    if (l.j === 0)
+      await page.screenshot({ path: "/private/tmp/pip-" + l.i + ".jpg" });
+    if (l.id === "0-0") {
+      await go("pick:" + q.options.findIndex((x) => x !== q.answer));
+      await page.reload();
+      await go("level:0-0");
+      assert.equal((await read())[l.id].current.errors, 1);
+    }
+    if (q.parts) {
+      for (let p of q.parts) await go("pick:" + q.options.indexOf(p));
+      await go("check");
+    } else if (q.kind === "money" || q.kind === "farm") {
+      for (let n = q.answer; n;) {
+        let v = q.options.filter((x) => x <= n).sort((a, b) => b - a)[0];
+        await go("pick:" + q.options.indexOf(v));
+        n -= v;
+      }
+      await go("check");
+    } else {
+      if (q.kind === "gems") for (let n = 0; n < q.take; n++) await go("gem");
+      await go("pick:" + q.options.indexOf(q.answer));
+    }
+    assert.equal((await read())[l.id].wins, l.id === "0-0" ? 0 : 1, l.id);
+    await go("home");
+  }
+  await go("subject:0");
+  await go("game:0");
+  await go("demo:0");
+  await go("hear:0");
+  await go("home");
+  await go("report");
+  await go("profile:1");
+  await go("subject:0");
+  await go("level:0-0");
+  await go("hint");
+  let p1 = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem("pip.v1.1"))["0-0"]);
+  for (let i = 0; i < 5; i++) {
+    let s = await p1(),
+      q = s.current.q;
+    await go("pick:" + q.options.indexOf(q.answer));
+    await go("next");
+  }
+  let s = await p1();
+  assert.equal(s.wins, 4);
+  assert.equal(s.step, 1);
+  assert.equal(s.hints, 1);
+  await go("home");
+  await go("report");
+  assert.equal(await page.locator("article").count(), 1);
+  await go("profile:0");
+  await go("settings");
+  page.once("dialog", (d) => d.dismiss());
+  await go("delete");
+  await go("home");
+  assert.equal(Object.keys(await read()).length, levels.length);
+  for (let [width, height] of [
+    [768, 1024],
+    [1180, 820],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.screenshot({ path: "/private/tmp/pip-" + width + ".jpg" });
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  if (!process.env.URL) {
+    server.close();
+    server.closeAllConnections();
+  }
+  await page.reload();
+  await page.waitForSelector(".hero", { timeout: 3500 });
+  await go("subject:0");
+  await go("level:0-0");
+  assert(
+    await page.evaluate(
+      async () =>
+        (await fetch("voice/w0.mp3", { headers: { Range: "bytes=0-1" } }))
+          .status === 206,
+    ),
+  );
+  assert.deepEqual(bugs, []);
+  console.log(
+    "WebKit passed 29 levels, reload, profiles, viewports, offline and audio ranges",
+  );
+} finally {
+  server.close();
+  await browser.close();
+}

@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { levels, deck, day, update, words, recommend } from "../engine.mjs";
+let count = 0;
+for (let n = 0; n < 50; n++)
+  for (let l of levels) {
+    let list = deck(l.i, l.j);
+    assert(list.length >= 5);
+    for (let q of list) {
+      count++;
+      assert(existsSync("voice/" + q.voice + ".mp3"), q.voice);
+      assert(new Set(q.options).size === q.options.length, q.prompt);
+      if (q.parts)
+        assert.equal(
+          q.parts.join(q.kind === "spell" ? "" : " ") +
+            (q.kind === "spell" ? "" : "."),
+          q.answer,
+        );
+      else if (!["money", "farm"].includes(q.kind))
+        assert(q.options.includes(q.answer));
+      if (q.kind === "picture") assert(q.options.every((x) => words[x]));
+      if (q.kind === "train") {
+        assert(!q.options.some((x) => x < 0 || x > 100 || q.train.includes(x)));
+        let t = q.train.map((x) => (x === "?" ? q.answer : x));
+        assert(t.every((x, i) => !i || x - t[i - 1] === t[1] - t[0]));
+      }
+      if (q.kind === "farm") assert.equal(q.start + q.answer, q.end);
+      if (q.kind === "gems") assert.equal(q.total - q.take, q.answer);
+    }
+  }
+let s = {},
+  now = Date.now();
+for (let ok of [1, 1, 1, 0, 0]) update(s, ok, now);
+assert(!s.step);
+for (let ok of [1, 1, 1, 1, 0]) update(s, ok, now);
+assert.equal(s.step, 1);
+assert.equal(s.due, now + day);
+update(s, true, now);
+assert.equal(s.batch.length, 0);
+for (let t of [1, 7, 30]) {
+  assert.equal(s.due, now + t * day);
+  for (let i = 0; i < 2; i++) update(s, true, s.due);
+}
+assert(s.kept);
+assert.equal(s.due, 0);
+assert.equal(recommend({ "7-3": { due: 1 } }, now, 1).id, "7-3");
+console.log("Validated", count, "generated tasks and review rules");
