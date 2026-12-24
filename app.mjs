@@ -202,7 +202,7 @@ function family(settings = false) {
         .join("") +
       "</div><p>Progress stays in this browser. Clearing site data removes it. No sign-in or cloud sync.</p>" +
       (settings
-        ? "<h3>Version 1.3.0</h3>" +
+        ? "<h3>Version 1.3.1</h3>" +
           btn("Export progress", "export") +
           btn("Delete Account", "delete", "danger") +
           "<p>This deletes only the selected local profile.</p>"

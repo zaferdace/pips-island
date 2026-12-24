@@ -1,20 +1,16 @@
-const cacheName = "pip-island-1.3.0-1";
+const cacheName = "pip-island-1.3.1-1";
 const paths = [
   "./",
   "index.html",
   "maths.css",
   "maths.mjs",
-  "art/maths.webp",
   "art/props.webp",
   "english.css",
   "english.mjs",
-  "art/worlds.webp",
   "art/icons3.webp",
   "farm.css",
   "farm.mjs",
-  "art/orchard.webp",
   "art/fruit.webp",
-  "art/leaves.webp",
   "art/poses.webp",
   "voice/party.mp3",
   "voice/plop.mp3",

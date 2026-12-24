@@ -14,24 +14,29 @@
   --accent: #a33763;
   --edge: #6e1946;
 }
-.worldArt {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  width: max(101vw, 151.5dvh);
-  aspect-ratio: 1.5;
-  z-index: -1;
-  background: url(art/worlds.webp) 0 0/200% auto no-repeat;
+.world0 {
+  --sky: #65c7d3;
+  --horizon: #d6f6e9;
+  --ground: #9ddac2;
+  --base: #71bfb2;
 }
-.world1 .worldArt {
-  background-position: 100% 0;
+.world1 {
+  --sky: #8ac9ef;
+  --horizon: #fff2cf;
+  --ground: #ffd49a;
+  --base: #edb880;
 }
-.world2 .worldArt {
-  background-position: 0 100%;
+.world2 {
+  --sky: #8b9ce2;
+  --horizon: #e2dafa;
+  --ground: #c2b5e9;
+  --base: #a597d9;
 }
-.world3 .worldArt {
-  background-position: 100% 100%;
+.world3 {
+  --sky: #bea6e7;
+  --horizon: #ffe5da;
+  --ground: #f9c6c0;
+  --base: #e8aebf;
 }
 .enGame .farmer {
   width: min(39vw, 44dvh);

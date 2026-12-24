@@ -177,7 +177,7 @@ export function orchard({
         : "Add apples to make " + goal);
   if (!root.querySelector(".orchard") || event === "new") {
     root.innerHTML =
-      '<section class="orchard"><div class="sky"></div><div class="bough">' +
+      '<section class="orchard"><div class="bough">' +
       branch +
       "</div>" +
       btn("<i></i>", "tickle", "farmer", 'aria-label="Tickle Pip"') +

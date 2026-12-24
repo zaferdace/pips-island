@@ -239,7 +239,7 @@ export function maths({
     root.innerHTML =
       '<section class="orchard enGame mGame m' +
       kind +
-      '"><div class="worldArt"></div>' +
+      '">' +
       btn("<i></i>", "tickle", "farmer", 'aria-label="Tickle Pip"') +
       '<div class="orchardHud"></div><div class="mathStage"></div><div class="mathFooter"></div></section>';
     window.scrollTo(0, 0);

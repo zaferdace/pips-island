@@ -1,15 +1,27 @@
-.mGame .worldArt {
-  background-image: url(art/maths.webp);
+.mtrain {
+  --sky: #78bde9;
+  --horizon: #def1f9;
+  --ground: #a9d9ab;
+  --base: #8ac3a2;
 }
-.mgems .worldArt,
-.mshare .worldArt {
-  background-position: 100% 0;
+.mgems,
+.mshare {
+  --sky: #64c2dc;
+  --horizon: #b6f1ed;
+  --ground: #ffe4a9;
+  --base: #f3c988;
 }
-.mmoney .worldArt {
-  background-position: 0 100%;
+.mmoney {
+  --sky: #8bd1c4;
+  --horizon: #fff3d1;
+  --ground: #ffdaad;
+  --base: #efb789;
 }
-.mtime .worldArt {
-  background-position: 100% 100%;
+.mtime {
+  --sky: #849cc9;
+  --horizon: #e4ebfc;
+  --ground: #b8caec;
+  --base: #9bafd7;
 }
 .mGame .farmer {
   width: min(32vw, 37dvh);

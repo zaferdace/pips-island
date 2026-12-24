@@ -178,7 +178,7 @@ export function english({
       (editing ? "building" : "") +
       " " +
       (story ? "tales" : "") +
-      '"><div class="worldArt"></div>' +
+      '">' +
       btn("<i></i>", "tickle", "farmer", 'aria-label="Tickle Pip"') +
       '<div class="orchardHud"></div><div class="enFocus"></div><div class="enBottom"></div></section>';
     window.scrollTo(0, 0);
