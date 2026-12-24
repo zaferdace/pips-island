@@ -97,6 +97,34 @@ try {
   await go("next");
   assert.deepEqual(await read(), before);
   await go("home");
+  for (let game of [5, 6, 7]) {
+    await go("game:" + game);
+    await go("demo:" + game);
+    const button = (x) => page.getByRole("button", { name: x, exact: true });
+    if (game === 5) {
+      await button("10").dragTo(page.locator(".railway"));
+      assert.equal(await page.locator(".missing").innerText(), "10");
+      await go("check");
+    } else if (game === 6) {
+      for (let n = 0; n < 8; n++) await go("deal:0");
+      assert.equal(await page.locator(".digit").count(), 0);
+      await go("resetShare");
+      for (let n = 0; n < 8; n++) await go("deal:" + (n % 2));
+      await button("4").click();
+    } else {
+      await button("10p").dragTo(page.locator(".till"));
+      await button("10p").click();
+      await go("check");
+      assert.match(await page.locator(".label").innerText(), /Over by 3p/);
+      await go("undo");
+      await button("5p").click();
+      await button("2p").click();
+      await go("check");
+    }
+    await go("next");
+    assert.deepEqual(await read(), before);
+    await go("home");
+  }
   for (let l of levels) {
     await go("subject:" + Math.floor(l.i / 4));
     await go("game:" + l.i);
@@ -104,6 +132,39 @@ try {
     let q = (await read())[l.id].current.q;
     if (l.j === 0)
       await page.screenshot({ path: "/private/tmp/pip-" + l.i + ".jpg" });
+    if (l.i > 4) {
+      for (let [width, height] of [
+        [768, 1024],
+        [390, 844],
+        [1180, 820],
+        [1024, 768],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await page.screenshot({
+          path: "/private/tmp/m-" + l.id + "-" + width + ".jpg",
+          animations: "disabled",
+        });
+        assert(
+          await page
+            .locator(".mathRow button, .boxDeal, .instruction,.dial,.mathStage")
+            .evaluateAll((xs) =>
+              xs.every((x) => {
+                const r = x.getBoundingClientRect();
+                return (
+                  r.left >= 0 &&
+                  r.right <= innerWidth + 1 &&
+                  r.bottom <= innerHeight
+                );
+              }),
+            ),
+          l.id + " " + width,
+        );
+      }
+      if (q.kind === "share") {
+        for (let i = 0; i < q.answer * q.groups; i++)
+          await go("deal:" + (i % q.groups));
+      }
+    }
     if (l.i < 4) {
       for (const [width, height] of [
         [768, 1024],
@@ -189,6 +250,7 @@ try {
     } else {
       if (q.kind === "gems") for (let n = 0; n < q.take; n++) await go("gem");
       await go("pick:" + q.options.indexOf(q.answer));
+      if (q.kind === "train") await go("check");
     }
     assert.equal((await read())[l.id].wins, l.id === "0-0" ? 0 : 1, l.id);
     await go("home");

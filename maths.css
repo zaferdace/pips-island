@@ -1,0 +1,625 @@
+.mGame .worldArt {
+  background-image: url(art/maths.webp);
+}
+.mgems .worldArt,
+.mshare .worldArt {
+  background-position: 100% 0;
+}
+.mmoney .worldArt {
+  background-position: 0 100%;
+}
+.mtime .worldArt {
+  background-position: 100% 100%;
+}
+.mGame .farmer {
+  width: min(32vw, 37dvh);
+  right: 3%;
+  top: 16%;
+}
+.mGame .instruction {
+  font-size: clamp(16px, 3.6vmin, 40px);
+}
+.mGame .prop {
+  display: inline-block;
+  aspect-ratio: 1;
+  background: url(art/props.webp) 0 0/200% auto no-repeat;
+  pointer-events: none;
+}
+.mGame .jewel {
+  background-position: 100% 0;
+}
+.mGame .chest {
+  background-position: 0 100%;
+}
+.mGame .bird {
+  background-position: 100% 100%;
+}
+.mathStage,
+.mathFooter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+}
+.mathStage {
+  top: 14%;
+  left: 2%;
+  width: 62%;
+  height: 41%;
+  gap: 1.2vmin;
+}
+.mathFooter {
+  bottom: 4.5%;
+  width: 100%;
+  gap: 2.3vmin;
+}
+.mathRow,
+.chests,
+.treasure,
+.paid,
+.till,
+.price,
+.stash,
+.railway {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.8vmin;
+}
+.mathRow button {
+  font-size: clamp(19px, 3.6vmin, 40px);
+  min-height: max(48px, 7.5vmin);
+}
+.mathRow .digit {
+  font-size: clamp(23px, 5vmin, 53px);
+  min-width: 14vmin;
+  padding: 0.22em 0.65em;
+  border-radius: 2.7vmin;
+  box-shadow:
+    0 0.8vmin #9d5218,
+    0 1vmin 2vmin #45230089;
+}
+.mGame .label {
+  background: linear-gradient(#185694, #082349);
+  max-width: 96%;
+  font-size: clamp(16px, 3vmin, 36px);
+}
+.mGame.complete .label {
+  background: #126434;
+}
+.mGame .green {
+  background: linear-gradient(#73ce32, #18802a);
+}
+.mGame button:disabled {
+  opacity: 0.61;
+}
+.railway {
+  width: 100%;
+  align-items: flex-end;
+  gap: 1%;
+  position: relative;
+  padding-bottom: 1.7vmin;
+  isolation: isolate;
+}
+.railway:before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  height: 2vmin;
+  width: 104%;
+  background: repeating-linear-gradient(90deg, #613509 0 4%, transparent 4% 7%);
+  border-block: 0.6vmin solid #42465b;
+  z-index: -1;
+}
+.mGame .loco {
+  width: 22%;
+  margin-bottom: -1%;
+}
+.car {
+  position: relative;
+  width: 14.5%;
+  border: solid 0.55vmin #ffd254;
+  border-radius: 15%;
+  background: linear-gradient(#198cc1, #164084);
+  box-shadow:
+    0 0.6vmin #613509,
+    0 -0.8vmin #a82315;
+  line-height: 1.4;
+  font-size: min(3.6vw, 5vmin);
+  margin-bottom: 2%;
+  text-shadow: 0 2px #152643;
+}
+.car:before,
+.car:after {
+  content: "";
+  position: absolute;
+  width: 30%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(#ffde5d 22%, #803823 25% 40%, #192838 43%);
+  bottom: -37%;
+  left: 6%;
+  z-index: -1;
+}
+.car:after {
+  left: auto;
+  right: 6%;
+}
+.car.missing {
+  background: #ffe388;
+  color: #713509;
+  text-shadow: none;
+  border-style: dashed;
+}
+.complete .car,
+.assisted .car {
+  animation: hopCar 0.46s calc(var(--k) * 0.16s) ease-in-out;
+}
+@keyframes hopCar {
+  50% {
+    translate: 0 -2.6vmin;
+  }
+}
+.mtrain.entering .railway {
+  animation: arrival 0.65s ease-out;
+}
+.mtrain.complete .railway {
+  animation: depart 1.8s ease-in-out;
+}
+@keyframes arrival {
+  from {
+    translate: -70vw 0;
+  }
+}
+@keyframes depart {
+  0%,
+  45% {
+    translate: 0 0;
+  }
+  75% {
+    translate: 110vw 0;
+    opacity: 1;
+  }
+  76% {
+    opacity: 0;
+  }
+  77% {
+    translate: -70vw 0;
+    opacity: 0;
+  }
+  100% {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+.frame,
+.stash,
+.till,
+.price,
+.ruler {
+  padding: 1.2vmin;
+  border: 0.55vmin solid #ffe293;
+  box-shadow:
+    0 0.65vmin #834315,
+    0 1.2vmin 2vmin #3e220950;
+  background: linear-gradient(#945021, #47210f);
+  border-radius: 2.5vmin;
+}
+.treasure {
+  position: relative;
+  width: 100%;
+  flex-wrap: wrap;
+}
+.frame {
+  width: min(90%, 44vmin);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.35vmin;
+}
+.frame:not(:only-child) {
+  width: 48%;
+}
+.frame > i {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: #39160980;
+  border-radius: 25%;
+  font-style: normal;
+}
+.frame s {
+  text-decoration: none;
+  font-size: 3vmin;
+  line-height: 1;
+}
+.frame .prop {
+  width: 100%;
+}
+.treasure strong {
+  position: absolute;
+  background: #112850;
+  padding: 1em;
+  border-radius: 1em;
+}
+.birdBtn .bird {
+  width: 9vmin;
+  animation: flyBird 1s infinite alternate;
+}
+@keyframes flyBird {
+  to {
+    transform: translateY(-10%) rotate(-9deg);
+  }
+}
+.flyGem {
+  position: absolute;
+  width: 7vmin;
+  z-index: 8;
+}
+.counter {
+  background: #fff4cf;
+  color: #3b1b08;
+  border-radius: 2em;
+  padding: 0.5em 1em;
+  font-size: 3.6vmin;
+}
+.mshare .stash {
+  width: 94%;
+  min-height: 10vmin;
+  flex-wrap: wrap;
+  gap: 0.3vmin;
+  font-size: clamp(16px, 3vmin, 40px);
+}
+.stash .prop {
+  width: 9%;
+}
+.chests {
+  width: 100%;
+}
+.mGame .boxDeal {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  position: relative;
+  width: min(22%, 16vmin);
+  padding: 0;
+  min-width: 0;
+}
+.boxDeal .chest {
+  width: 100%;
+}
+.boxDeal strong {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: #082349;
+  border: 2px solid gold;
+  border-radius: 50%;
+  width: 1.6em;
+  font-size: clamp(19px, 3.1vmin, 36px);
+}
+.mGame .boxDeal:disabled {
+  opacity: 1;
+}
+.price {
+  background: #fff7da;
+  color: #62300c;
+  font-size: 5vmin;
+  line-height: 1;
+}
+.price .tileArt {
+  width: 10vmin;
+}
+.till {
+  width: 94%;
+  min-height: 10vmin;
+  justify-content: space-between;
+  padding-inline: 2vmin;
+}
+.till b {
+  font-size: 4vmin;
+}
+.paid {
+  gap: 0.3vmin;
+  flex: 1;
+}
+.pence {
+  display: inline-grid;
+  place-items: center;
+  aspect-ratio: 1;
+  width: 1em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 18%, #ffe5a0, #e5833b 58%, #9a3d12);
+  box-shadow:
+    inset 0 0 0 0.038em #863205,
+    inset 0 0 0 0.07em #ffde9c,
+    0 0.04em #7c3c13,
+    0 0.08em 0.09em #371d0940;
+  color: #5c230a;
+  font-size: 10vmin;
+  position: relative;
+  pointer-events: none;
+}
+.pence b,
+.till .pence b {
+  font-size: 0.39em;
+  font-weight: 1000;
+}
+.p5,
+.p10 {
+  background: radial-gradient(circle at 32% 5%, #fff, #b6c9de 58%, #8594a9);
+  color: #132a49;
+  box-shadow:
+    inset 0 0 0 0.038em #63768d,
+    inset 0 0 0 0.07em white,
+    0 0.04em #344555,
+    0 0.08em 0.09em #371d0940;
+}
+.p2 {
+  font-size: 12vmin;
+}
+.p5 {
+  font-size: 8.8vmin;
+}
+.p10 {
+  font-size: 11vmin;
+}
+.paid .pence {
+  font-size: 4.5vmin;
+}
+.mGame .cash {
+  min-width: 48px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+}
+.mGame .cash:disabled {
+  opacity: 0.4;
+}
+.ruler {
+  width: 94%;
+  display: flex;
+  padding: 0.8vmin 0.6vmin;
+  background: #fff4ce;
+  color: #14355d;
+  border: none;
+}
+.ruler i {
+  flex: 1;
+  font-style: normal;
+  font-size: 2vmin;
+  border-top: 0.75vmin solid #bf9977;
+  margin: 0 0.1vmin;
+  min-height: 1em;
+}
+.ruler .paidTick {
+  border-color: #168238;
+}
+.ruler .target {
+  background: #ffcd45;
+  border-color: #e34d0e;
+}
+.dial {
+  height: 96%;
+  aspect-ratio: 1;
+  position: relative;
+  border: 1.1vmin solid #ffd666;
+  border-radius: 50%;
+  background: radial-gradient(#fffef2, #ffefbe);
+  box-shadow:
+    0 0 0 0.55vmin #713716,
+    0 1.2vmin #773316,
+    0 2vmin 3vmin #34130466,
+    inset 0 0 0 0.55vmin #be8319;
+  container-type: inline-size;
+}
+.dial b {
+  position: absolute;
+  color: #142553;
+  left: 50%;
+  top: 50%;
+  font-size: 10cqw;
+  line-height: 1;
+  transform: translate(-50%, -50%) rotate(var(--angle)) translateY(-39cqw)
+    rotate(calc(-1 * var(--angle)));
+}
+.dial i {
+  position: absolute;
+  background: #10285f;
+  width: 5%;
+  height: 24%;
+  border-radius: 3vmin;
+  left: 47.5%;
+  bottom: 50%;
+  transform-origin: bottom;
+  transform: rotate(var(--angle));
+}
+.dial .minutes {
+  height: 33%;
+  width: 3%;
+  left: 48.5%;
+  background: #d43521;
+}
+.dial:after {
+  content: "";
+  position: absolute;
+  inset: 45%;
+  border-radius: 100%;
+  background: #ffd452;
+  border: 0.5vmin solid #853f0c;
+}
+.focusHand .minutes {
+  animation: handGlow 0.7s alternate 4;
+}
+@keyframes handGlow {
+  to {
+    box-shadow: 0 0 1.2vmin 1vmin #ffa200;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .mathStage {
+    width: 94%;
+    left: 3%;
+    top: 32%;
+    height: 35%;
+  }
+  .mGame .farmer {
+    top: 11%;
+    width: 27dvh;
+    right: 8%;
+  }
+  .mGame .car {
+    font-size: 5.2vw;
+  }
+  .mGame .mathFooter {
+    bottom: 4%;
+    gap: 2.5vmin;
+  }
+  .mmoney .mathStage,
+  .mshare .mathStage,
+  .mtrain .mathStage {
+    top: 29%;
+    height: 33%;
+  }
+  .mtime .mathStage {
+    width: 60%;
+    top: 21%;
+    height: 41%;
+  }
+  .mtime .farmer {
+    right: 1%;
+    top: 27%;
+  }
+  .mtime .dial {
+    height: auto;
+    width: min(52vw, 36dvh);
+  }
+  .mGame .farmer {
+    width: min(32vw, 23dvh);
+  }
+  .mshare .boxDeal {
+    width: 17vmin;
+  }
+  .mGame .digit {
+    min-width: 16vmin;
+    padding: 0.32em 0.52em;
+  }
+}
+@media (max-width: 550px) and (orientation: portrait) {
+  .mGame .instruction {
+    font-size: 4.1vw;
+    max-width: 80vw;
+  }
+  .mGame .farmer {
+    top: 16%;
+    right: 33%;
+    width: 34vw;
+  }
+  .mtime .farmer {
+    top: 31%;
+    right: 2%;
+  }
+  .mGame .mathStage {
+    top: 32%;
+  }
+  .mtime .mathStage {
+    top: 24%;
+  }
+  .mGame .mathFooter {
+    bottom: 7%;
+  }
+  .mGame .cash {
+    min-height: 50px;
+  }
+  .cash .pence {
+    font-size: 13vw;
+  }
+  .cash .p2 {
+    font-size: 16vw;
+  }
+  .cash .p10 {
+    font-size: 15vw;
+  }
+  .cash .p5 {
+    font-size: 12vw;
+  }
+  .till b {
+    font-size: 5vw;
+  }
+  .paid .pence {
+    font-size: 6vw;
+  }
+  .ruler i {
+    font-size: 3.6vw;
+  }
+  .mGame .mathRow button {
+    font-size: 5.4vw;
+    min-width: 46px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .mGame .instruction {
+    font-size: 4.6vmin;
+  }
+  .mGame .mathFooter {
+    bottom: 3%;
+    gap: 1.6vmin;
+  }
+  .mGame .mathRow button {
+    min-height: 38px;
+    padding: 0.12em 0.45em;
+    font-size: 4.7vmin;
+  }
+  .mGame .mathRow .cash {
+    padding: 0;
+  }
+  .mGame .label {
+    font-size: 3.6vmin;
+  }
+  .mGame .mathStage {
+    height: 39%;
+    top: 15%;
+  }
+  .mGame .boxDeal {
+    min-height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mGame * {
+    animation: none !important;
+  }
+}
+
+.mGame.complete .boxDeal,
+.mGame .boxDeal:disabled {
+  opacity: 1;
+}
+.contents {
+  width: 100%;
+  position: absolute;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  bottom: 0;
+  background: #202644ed;
+  border-radius: 1vmin;
+  padding: 3%;
+}
+.contents .prop {
+  width: 20%;
+}
+.mGame .paid {
+  flex-wrap: wrap;
+}
+.mGame .till b {
+  white-space: nowrap;
+}
+@media (max-width: 550px) and (orientation: portrait) {
+  .mGame .paid .pence {
+    font-size: 6vw;
+  }
+  .mGame .mathFooter {
+    bottom: 10%;
+  }
+}

@@ -421,81 +421,135 @@ export function deck(i, j) {
     });
   }
   if (i === 5)
-    return range(20).map((n) => {
-      let step = (j >= 2 ? [2, 5, 10][n % 3] : 1) * (j % 2 ? -1 : 1),
-        d = Math.abs(step),
-        start =
-          j < 2
-            ? n * (j ? 5 : 1)
-            : (Math.floor(n / 3) % ((101 / d - 4) | 0)) * d;
-      let train = range(5).map((x) => start + (step < 0 ? 4 - x : x) * d),
-        gap = j < 2 ? 4 : 1 + (n % 3);
-      let a = train[gap];
+    return range(36).map((n) => {
+      const d = j < 2 ? 1 : [2, 5, 10][n % 3],
+        backwards = j % 2 === 1;
+      const start =
+        j < 2
+          ? n < 20
+            ? n
+            : Math.round(20 + (76 * (n - 20)) / 15)
+          : ((Math.floor(n / 3) * (d === 2 ? 4 : 1)) %
+              (Math.floor(100 / d) - 3)) *
+            d;
+      const gap = j < 2 ? 4 : 1 + ((Math.floor(n / 3) + (n % 3)) % 3);
+      const train = range(5).map((k) => start + (backwards ? 4 - k : k) * d);
+      const a = train[gap];
       train[gap] = "?";
-      return numeric(
-        "Find the missing wagon",
-        "c6",
+      const candidates = [
+        ...new Set([
+          a,
+          a - 1,
+          a + 1,
+          a + (backwards ? -2 : 2) * d,
+          a - 2,
+          a + 2,
+          ...range(101).sort((x, y) => Math.abs(a - x) - Math.abs(a - y)),
+        ]),
+      ];
+      return item(
+        "Which number is missing?",
+        "rail" + ((backwards ? 4 : 0) + [1, 2, 5, 10].indexOf(d)),
         a,
-        100,
-        "Count " + (step > 0 ? "on" : "back") + " in " + d + "s.",
+        candidates
+          .filter((x) => x >= 0 && x <= 100 && !train.includes(x))
+          .slice(0, 4),
+        "Count " + (backwards ? "back" : "on") + " in " + d + "s.",
         { kind: "train", train },
-        train,
       );
     });
   if (i === 6) {
     if (j < 2)
-      return range(j ? 10 : 9).map((n) => {
-        let total = n + (j ? 11 : 2),
-          take = 1 + ((n * 3) % (total - 1));
+      return range(j ? 30 : 18).map((n) => {
+        const total = j ? 11 + (n % 10) : 2 + (n % 9);
+        const take = j
+          ? 1 + ((3 * (n % 10) + 7 * Math.floor(n / 10) + 1) % 10)
+          : 1 + ((3 * (n % 9) + Math.floor(n / 9) + 1) % total);
         return numeric(
           total + " − " + take + " = ?",
-          "c7",
+          "booty" + (take - 1),
           total - take,
           20,
-          "Move " + take + " gems. Count the ones left.",
+          "Count the gems left.",
           { kind: "gems", total, take },
         );
       });
-    let groups = j === 2 ? 2 : 4;
+    const groups = j === 2 ? 2 : 4;
     return range(20 / groups).map((n) =>
       numeric(
-        (j === 2 ? "Half" : "A quarter") + " of " + groups * (n + 1),
-        "c22",
+        (groups === 2 ? "Half" : "A quarter") + " of " + groups * (n + 1),
+        "booty" + (groups === 2 ? 10 + n : 20 + n),
         n + 1,
         10,
-        "Count just one of the " + groups + " equal groups.",
+        "Give each chest the same number.",
         { kind: "share", groups },
       ),
     );
   }
   if (j < 2)
-    return range(10).map((n) =>
-      item(
-        "Pay " + (n + 1 + j * 10) + "p",
-        "c8",
-        n + 1 + j * 10,
+    return range(10).map((n) => {
+      const price = n + 1 + j * 10;
+      return item(
+        "Pay " + price + "p",
+        "shop" + (price - 1),
+        price,
         [1, 2, 5, 10],
-        "Start with the largest coin that fits.",
+        "Start with the biggest coin that fits.",
         { kind: "money" },
-      ),
-    );
+      );
+    });
   return range(12).map((n) => {
-    let a = n + 1 + (j === 3 ? ":30" : ":00");
+    const hour = n + 1,
+      half = j === 3,
+      a = hour + (half ? ":30" : ":00");
     return item(
       "What time is it?",
-      "c9",
+      "rail8",
       a,
       [
         a,
-        n + 1 + (j === 3 ? ":00" : ":30"),
-        ((n % 12) + 1 === 12 ? 1 : n + 2) + (j === 3 ? ":30" : ":00"),
+        hour + (half ? ":00" : ":30"),
+        (hour % 12) + 1 + (half ? ":30" : ":00"),
       ],
-      j === 3
+      half
         ? "Long hand on 6 means half past."
         : "Long hand on 12 means o’clock.",
-      { kind: "time", hour: n + 1, half: j === 3 },
+      { kind: "time", hour, half },
     );
   });
+}
+export function trainStep(q) {
+  const full = q.train.map((v) => (v === "?" ? q.answer : v));
+  return full[1] - full[0];
+}
+export function mathsVoice(q) {
+  switch (q.kind) {
+    case "train": {
+      const step = trainStep(q);
+      return (
+        "rail" + ((step < 0 ? 4 : 0) + [1, 2, 5, 10].indexOf(Math.abs(step)))
+      );
+    }
+    case "money":
+      return "shop" + (q.answer - 1);
+    case "time":
+      return "rail8";
+    case "share":
+      return "booty" + ((q.groups === 2 ? 9 : 19) + q.answer);
+    case "gems":
+      return q.take <= 10 ? "booty" + (q.take - 1) : "rail10";
+  }
+}
+export function shared(q, move) {
+  return (
+    move.length === q.groups * q.answer &&
+    range(q.groups).every(
+      (k) => move.filter((x) => x === k).length === q.answer,
+    )
+  );
+}
+export function canPayWith(move, x) {
+  return move.filter((v) => v === x).length < { 1: 3, 2: 3, 5: 2, 10: 2 }[x];
 }
 export const day = 86400000;
 export function update(s, ok, now) {

@@ -1,9 +1,11 @@
 import {
   names,
+  mathsVoice,
+  shared,
+  canPayWith,
   games,
   levels,
   words,
-  pictures,
   deck,
   shuffle,
   update,
@@ -34,6 +36,7 @@ function save() {
       "Storage full. Keep this page open and export your progress.";
   }
 }
+import { maths, mathHint } from "./maths.mjs";
 import { english, promptVoice } from "./english.mjs";
 import { orchard, react, farmVoice } from "./farm.mjs";
 for (const ev of ["playing", "ended", "pause", "error"])
@@ -159,53 +162,6 @@ function panel(title, content) {
       "</section>",
   );
 }
-const demos = [
-  ["Listen first. Tap the matching picture. Say the word aloud.", [0, 4, 6]],
-  [
-    "Slide your finger along the letters. Blend them, then pick a picture.",
-    [0, 14, 25],
-  ],
-  [
-    "Say the word. Tap each letter group in order. Two letters can make one sound.",
-    [1, 12, 23],
-  ],
-  [
-    "Listen for who did what. Tell the story back. Use a capital to start a sentence.",
-    [13, 5],
-  ],
-  [
-    "Count the green apples first. Add red apples until you reach the target.",
-    ["🍏 🍏 + 🍎 = 3"],
-  ],
-  ["Look at two neighbours. Use the same jump again.", ["2 → 4 → 6 → 8"]],
-  [
-    "Take gems away and count what stays. For equal shares, count one group.",
-    ["💎💎💎 − 💎 = 2"],
-  ],
-  [
-    "Add the values on the coins. For time, look at the long hand first.",
-    ["5p + 2p = 7p", "🕝 2:30"],
-  ],
-];
-function lesson(i) {
-  let [tip, items] = demos[i];
-  panel(
-    games[i][0],
-    '<h2>Try with Pip</h2><div class="flex">' +
-      items
-        .map((n) =>
-          typeof n === "number"
-            ? btn(art(n) + words[n], "hear:" + n)
-            : "<h2>" + n + "</h2>",
-        )
-        .join("") +
-      "</div><p>" +
-      tip +
-      "</p>" +
-      btn("Choose a level", "game:" + i, "green"),
-  );
-  if (i < 4) sound("c18");
-}
 function map(i) {
   const ls = levels.filter((l) => l.i === i);
   panel(
@@ -246,7 +202,7 @@ function family(settings = false) {
         .join("") +
       "</div><p>Progress stays in this browser. Clearing site data removes it. No sign-in or cloud sync.</p>" +
       (settings
-        ? "<h3>Version 1.2.0</h3>" +
+        ? "<h3>Version 1.3.0</h3>" +
           btn("Export progress", "export") +
           btn("Delete Account", "delete", "danger") +
           "<p>This deletes only the selected local profile.</p>"
@@ -345,13 +301,11 @@ function begin() {
   ({ q, errors, help, move } = state.current);
   won = false;
   if (!q.practice) save();
+  if (level.i > 4) q.voice = mathsVoice(q);
   if (level.i < 4) q.voice = promptVoice(q, level);
   if (level.i === 4) q.voice = farmVoice(q);
   draw("new");
   sound(q.voice);
-}
-function position(p) {
-  return '<span class="scene ' + p + '"><i>📦</i><b>⚽</b></span>';
 }
 function art(n) {
   if (n < 0) n = 32;
@@ -368,233 +322,25 @@ function art(n) {
     '"></span>'
   );
 }
-function face(x) {
-  return q.kind === "picture"
-    ? art(x)
-    : q.kind === "story"
-      ? art([...pictures, "🥕", "🍰", "🍐", "🍞", "🧀", "🐰"].indexOf(x))
-      : q.kind === "position"
-        ? position(x)
-        : x;
-}
 const total = () => move.reduce((a, b) => a + Number(b), 0);
-function visual() {
-  switch (q.kind) {
-    case "spell":
-    case "sentence":
-      return (
-        '<div class="glyph">' +
-        (q.icon ? art(words.indexOf(q.answer)) : "✉️") +
-        '</div><div class="slots">' +
-        q.parts.map((x, i) => "<b>" + (move[i] ?? "&nbsp;") + "</b>").join("") +
-        (q.kind === "sentence" ? "." : "") +
-        "</div>"
-      );
-    case "story":
-      return '<div class="story">' + (help || won ? q.story : "📖") + "</div>";
-    case "train":
-      return (
-        '<div class="train">🚂' +
-        q.train
-          .map(
-            (x) =>
-              '<b class="' +
-              (x === "?" ? "gap" : "") +
-              '">' +
-              (won && x === "?" ? q.answer : x) +
-              "</b>",
-          )
-          .join("") +
-        "</div>"
-      );
-    case "money":
-      return (
-        '<div class="money">🥐 <b>' +
-        q.answer +
-        "p</b> &nbsp; 🛒 " +
-        total() +
-        'p</div><div class="tray">' +
-        move.map((x) => "<span>" + x + "p</span>").join("") +
-        "</div>"
-      );
-    case "farm": {
-      let count = q.start + move.length;
-      return (
-        '<div class="tray farm">' +
-        Array.from({ length: help ? Math.max(q.end, count) : count }, (_, n) =>
-          n < q.start ? "🍏" : n < count ? "<span>🍎</span>" : "<i></i>",
-        ).join("") +
-        "</div><b>" +
-        (help || won ? count + " / " + q.end : "🧺") +
-        "</b>"
-      );
-    }
-    case "gems":
-      return (
-        '<div class="jewels">' +
-        "💎".repeat(q.total - move.length) +
-        "</div><div>🦀 &nbsp; " +
-        move.length +
-        " / " +
-        q.take +
-        "</div>"
-      );
-    case "share":
-      return (
-        '<div class="split">' +
-        Array.from(
-          { length: q.groups },
-          () => "<b>" + "💎".repeat(q.answer) + "</b>",
-        ).join("") +
-        "</div>"
-      );
-    case "time":
-      return (
-        '<div class="clock">' +
-        Array.from(
-          { length: 12 },
-          (_, i) => '<b style="--a:' + 30 * i + 'deg">' + (i || 12) + "</b>",
-        ).join("") +
-        '<i style="transform:rotate(' +
-        (q.hour * 30 + (q.half ? 15 : 0)) +
-        'deg)"></i><i class="long" style="transform:rotate(' +
-        (q.half ? 180 : 0) +
-        'deg)"></i></div>'
-      );
-    default:
-      return q.icon
-        ? '<div class="jewels">' + q.icon + "</div>"
-        : q.word
-          ? '<div class="parts">' + (help ? q.hint : q.word) + "</div>"
-          : q.kind === "picture" || q.kind === "position"
-            ? won
-              ? face(q.answer)
-              : btn(speaker, "play", "listen", 'aria-label="Listen"')
-            : "";
-  }
-}
-function controls() {
-  if (won)
-    return btn(
-      remaining ? "Next &nbsp; ▶" : "See stars &nbsp; ★",
-      "next",
-      "green",
-    );
-  if (q.kind === "gems" && move.length < q.take)
-    return btn("💎 → 🦀", "gem", "green pick");
-  let editing = ["money", "farm", "spell", "sentence"].includes(q.kind);
-  let picks = q.options
-    .map((x, i) => {
-      let value =
-        q.kind === "farm"
-          ? art(5) + " +"
-          : q.kind === "money"
-            ? x + "p"
-            : face(x);
-      let used = q.parts && move.includes(x);
-      return btn(
-        value,
-        "pick:" + i,
-        "pick " + (q.kind || ""),
-        used ? "disabled" : "",
-      );
-    })
-    .join("");
-  return (
-    '<div class="flex">' +
-    picks +
-    "</div>" +
-    (editing
-      ? '<div class="flex">' +
-        btn("↶", "undo", "", 'aria-label="Undo"') +
-        btn("Check ✓", "check", "green") +
-        "</div>"
-      : "")
-  );
-}
 function draw(event, from) {
-  if (level.i < 4)
-    return english({
-      root,
-      level,
-      btn,
-      speaker,
-      q,
-      round,
-      remaining,
-      move,
-      won,
-      help,
-      event,
-      from,
-      art,
-    });
-  if (level.i === 4)
-    return orchard({
-      root,
-      btn,
-      speaker,
-      q,
-      round,
-      remaining,
-      move,
-      won,
-      help,
-      errors,
-      event,
-      from,
-    });
-  const good = won
-    ? (errors || help ? "Together! " : "Brilliant! ") +
-      (q.kind === "picture"
-        ? pictures[q.answer] + " " + words[q.answer]
-        : q.kind === "position"
-          ? q.answer
-          : q.kind === "gems"
-            ? q.answer + " left"
-            : q.kind === "money"
-              ? q.answer + "p"
-              : q.answer)
-    : "";
-  root.innerHTML =
-    "<header>" +
-    back() +
-    "<h2>" +
-    games[level.i][0] +
-    '</h2><b class="nav">' +
-    (round - remaining + (won ? 0 : 1)) +
-    " / " +
-    round +
-    '</b></header><section class="play world' +
-    level.i +
-    " " +
-    (won ? "won" : "") +
-    '"><div class="task">' +
-    btn(speaker, "play", "round", 'aria-label="Replay"') +
-    "<b>" +
-    (q.word ? "Read and choose" : q.prompt) +
-    "</b>" +
-    btn("💡", "hint", "round", 'aria-label="Hint" ' + (won ? "disabled" : "")) +
-    '</div><div class="stage" data-drop>' +
-    mascot("mini") +
-    '<div class="centre">' +
-    visual() +
-    '</div></div><div role="status" class="feedback">' +
-    (good ||
-      (help
-        ? q.hint +
-          (help > 1
-            ? " → " +
-              (q.kind === "gems"
-                ? q.answer + " left"
-                : q.reveal || q.word || q.answer)
-            : "")
-        : errors
-          ? "Try again!"
-          : "&nbsp;")) +
-    "</div>" +
-    controls() +
-    "</section>";
+  const render = level.i < 4 ? english : level.i === 4 ? orchard : maths;
+  render({
+    root,
+    btn,
+    speaker,
+    q,
+    level,
+    round,
+    remaining,
+    move,
+    won,
+    help,
+    errors,
+    event,
+    from,
+    art,
+  });
 }
 function persist() {
   Object.assign(state.current, { move, help, errors });
@@ -603,30 +349,20 @@ function persist() {
 function check(ok) {
   if (won) return;
   if (!ok) {
-    let delta = q.answer - total();
     errors++;
     help = Math.max(help, Math.min(2, errors));
     if (level.i < 4 && q.parts) {
       const wrong = move.findIndex((x, i) => x !== q.parts[i]);
       if (wrong >= 0) move = move.slice(0, wrong);
     }
-    if (level.i > 4) move = [];
-    if (q.kind === "gems") move = Array(q.take).fill(1);
+    if (q.kind === "train") move = [];
     persist();
     if (level.i < 4) {
       draw("error");
       return sound(level.i === 1 ? "w" + q.answer : q.voice);
     }
-    if (level.i === 4) return draw("error");
-    draw();
-    $(".play").classList.add("retry");
-    if (["farm", "money"].includes(q.kind))
-      $(".feedback").textContent =
-        (delta > 0 ? "Not enough. " : "Too many! ") +
-        (q.kind === "money"
-          ? Math.abs(delta) + "p " + (delta > 0 ? "more." : "over.")
-          : q.hint);
-    sound(q.helpVoice || "c16");
+    draw("error");
+    if (level.i > 4) sound(mathHint(q, move));
     return;
   }
   won = true;
@@ -644,6 +380,8 @@ function check(ok) {
   state.log.push({
     item: state.recent.at(-1),
     label:
+      q.train?.join(" → ") ||
+      (q.kind === "time" ? q.answer : "") ||
       q.word ||
       q.parts?.join(q.kind === "spell" ? "" : " ") ||
       q.story?.split(".").at(-1) ||
@@ -669,24 +407,7 @@ function check(ok) {
     if (q.kind !== "story") return sound(q.voice);
     return;
   }
-  if (level.i === 4) {
-    player.pause();
-    return;
-  }
-  sound(q.kind === "picture" ? "w" + q.answer : "c17");
-  for (let i = 0; i < 22; i++) {
-    let f = document.createElement("i");
-    f.className = "spark";
-    f.style.cssText =
-      "left:" +
-      Math.random() * 97 +
-      "%;animation-delay:" +
-      Math.random() * 0.4 +
-      "s";
-    f.textContent = ["⭐", "✨", "🌟"][i % 3];
-    root.append(f);
-    setTimeout(() => f.remove(), 1700);
-  }
+  player.pause();
 }
 function action(id, from) {
   const [cmd, arg] = id.split(":");
@@ -740,7 +461,18 @@ function action(id, from) {
         round = remaining = 1;
         return begin();
       }
-      return lesson(+arg);
+      level = levels.find((l) => l.id === ["5-2", "6-2", "7-1"][+arg - 5]);
+      state = {
+        current: {
+          q: { ...deck(level.i, level.j)[[1, 3, 6][+arg - 5]], practice: true },
+          errors: 0,
+          help: 1,
+          move: [],
+          plays: 0,
+        },
+      };
+      round = remaining = 1;
+      return begin();
     case "game":
       return map(+arg);
     case "level":
@@ -803,7 +535,7 @@ function action(id, from) {
           ? "w" + q.answer
           : level.i <= 4
             ? q.voice
-            : q.helpVoice || q.voice,
+            : mathHint(q, move),
       );
     case "next":
       if (!won) return;
@@ -835,56 +567,44 @@ function action(id, from) {
   if (won) return;
   if (cmd === "pick") {
     let x = q.options[+arg];
-    if (q.parts && move.includes(x)) return;
-    if (!q.parts && !["farm", "money"].includes(q.kind))
+    if (q.kind === "train") move = [x];
+    else if (q.kind === "money") {
+      if (!canPayWith(move, x)) return;
+      move.push(x);
+    } else if (q.parts) {
+      if (move.includes(x) || move.length >= q.parts.length) return;
+      move.push(x);
+    } else if (q.kind === "farm") {
+      if (move.length >= q.answer + 2) return;
+      move.push(x);
+    } else {
+      if (q.kind === "gems" && move.length !== q.take) return;
+      if (q.kind === "share" && !shared(q, move)) return;
       return check(x === q.answer);
-    if (
-      (q.parts && move.length >= q.parts.length) ||
-      (q.kind === "farm" && move.length >= q.end - q.start + 2) ||
-      (q.kind !== "farm" && move.length >= 20)
-    )
-      return;
-    move.push(x);
+    }
   } else if (cmd === "gem") {
+    if (move.length >= q.take) return;
     move.push(1);
-    if (move.length === q.take) sound("c20");
-  } else if (cmd === "undo") move.pop();
+  } else if (cmd === "deal") {
+    if (move.length >= q.answer * q.groups) return;
+    move.push(+arg);
+    if (move.length === q.groups * q.answer && !shared(q, move)) {
+      errors++;
+      help = Math.max(help, 1);
+    }
+  } else if (cmd === "resetShare") move = [];
+  else if (cmd === "undo") move.pop();
   else if (cmd === "check")
     return check(
       q.parts ? move.join("|") === q.parts.join("|") : total() === q.answer,
     );
   persist();
-  if (level.i <= 4) return draw(cmd, from);
-  draw();
-  if (cmd === "pick" || cmd === "gem") {
-    let target = $(".centre");
-    if (target && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const el = document.createElement("span");
-      el.className = "flying";
-      el.textContent =
-        { farm: "🍎", gems: "💎", money: q.options[+arg] + "p" }[q.kind] || "";
-      if (!el.textContent) return;
-      target.append(el);
-      const a = el.animate(
-        Array.from({ length: 19 }, (_, i) => {
-          let t = i / 18;
-          return {
-            transform:
-              "translate(" +
-              -90 * (1 - t) +
-              "px," +
-              (140 * (1 - t) - 440 * t * (1 - t)) +
-              "px) rotate(" +
-              t * 300 +
-              "deg)",
-            opacity: 1 - t ** 6,
-          };
-        }),
-        480,
-      );
-      a.onfinish = () => el.remove();
-    }
-  }
+  draw(cmd, from);
+  if (
+    (cmd === "gem" && move.length === q.take) ||
+    (cmd === "deal" && shared(q, move))
+  )
+    sound(cmd === "gem" ? "rail10" : "rail11");
 }
 let drag;
 root.onpointerdown = (e) => {

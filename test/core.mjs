@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import {
+  mathsVoice,
+  shared,
+  canPayWith,
   levels,
   names,
   deck,
@@ -18,6 +21,29 @@ for (let n = 0; n < 50; n++)
       count++;
       assert(existsSync("voice/" + q.voice + ".mp3"), q.voice);
       assert(new Set(q.options).size === q.options.length, q.prompt);
+      if (l.i > 4) assert.equal(mathsVoice(q), q.voice);
+      if (q.kind === "train") assert.equal(q.options.length, 4);
+      if (q.kind === "money") {
+        const move = [];
+        for (let amount = q.answer; amount;) {
+          let v = [10, 5, 2, 1].find((x) => x <= amount && canPayWith(move, x));
+          assert(v);
+          amount -= v;
+          move.push(v);
+        }
+        assert(!canPayWith([1, 1, 1], 1));
+      }
+      if (q.kind === "share") {
+        const fair = Array.from(
+          { length: q.answer * q.groups },
+          (_, k) => k % q.groups,
+        );
+        assert(shared(q, fair));
+        fair[0] = 1;
+        assert(!shared(q, fair));
+      }
+      if (q.kind === "time")
+        assert.equal(q.answer, q.hour + (q.half ? ":30" : ":00"));
       if (l.i === 4) {
         assert.equal(
           q.voice,
