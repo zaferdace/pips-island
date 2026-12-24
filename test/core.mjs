@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { levels, deck, day, update, words, recommend } from "../engine.mjs";
+import {
+  levels,
+  names,
+  deck,
+  day,
+  update,
+  words,
+  recommend,
+} from "../engine.mjs";
 let count = 0;
 for (let n = 0; n < 50; n++)
   for (let l of levels) {
@@ -20,6 +28,14 @@ for (let n = 0; n < 50; n++)
         );
         if (l.j === 3) assert.equal(q.options.length, 4);
       }
+      if (l.i < 4) {
+        if (q.kind === "spell")
+          assert.equal(q.options.length, q.parts.length + 1);
+        if (q.parts) assert(q.parts.every((x) => q.options.includes(x)));
+        if (q.kind === "story") assert(q.story.endsWith("?"));
+        if (q.kind === "picture") assert(words[q.answer]);
+        if (l.i === 1) assert.notEqual(q.voice, q.helpVoice);
+      }
       if (q.parts)
         assert.equal(
           q.parts.join(q.kind === "spell" ? "" : " ") +
@@ -28,7 +44,7 @@ for (let n = 0; n < 50; n++)
         );
       else if (!["money", "farm"].includes(q.kind))
         assert(q.options.includes(q.answer));
-      if (q.kind === "picture") assert(q.options.every((x) => words[x]));
+      if (q.kind === "picture") assert(q.options.every((x) => names[x]));
       if (q.kind === "train") {
         assert(!q.options.some((x) => x < 0 || x > 100 || q.train.includes(x)));
         let t = q.train.map((x) => (x === "?" ? q.answer : x));

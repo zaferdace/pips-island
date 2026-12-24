@@ -42,6 +42,89 @@ export const stories = [
   "The moon is out. The sheep are asleep. Is it day or night?",
   "The goat kicks a ball. It lands in the pond. What lands in the pond?",
 ];
+const moreStories = [
+  "Pip is cold. He pulls something over his feet. What does he put on?",
+  "It's raining. Pip wants to stay dry. He gets in and drives home. What does he drive?",
+  "Pip takes a book to school. He puts it in his bag. Where's the book now?",
+  "A duck sits by the pond. A frog jumps in. Who's in the water?",
+  "Pip sees a flash. Then he hears thunder. What did he see first?",
+  "Pip gets a cake. He blows out the candles. What is he celebrating?",
+  "Pip is hungry. He can choose a book, an apple or a hat. Which one can he eat?",
+  "It's dark outside. Pip looks up. What can he see in the sky?",
+];
+const answers = [
+  [15, 4, 9],
+  [11, 8, 10],
+  [9, 7, 11],
+  [13, 12, 0],
+  [33, 21, 23],
+  [34, 21, 6],
+  [5, 10, 4],
+  [23, 10, 9],
+];
+const clues = [
+  "Think about what keeps feet warm.",
+  "Look for something with wheels.",
+  "Where did Pip put it?",
+  "Who jumped in?",
+  "Look for a flash of light.",
+  "Think of candles on a cake.",
+  "Which one is food?",
+  "What shines at night?",
+];
+export const names = [
+  ...words,
+  "carrot",
+  "cake",
+  "pear",
+  "bread",
+  "cheese",
+  "rabbit",
+  "pig",
+  "lightning",
+  "a birthday",
+  "shop",
+  "peas",
+  "chain",
+  "fox",
+  "mouse",
+  "pen",
+  "boot",
+  "taxi",
+  "boat",
+  "train",
+  "leaf",
+  "kite",
+  "teddy",
+];
+const near = [
+  [4, 11],
+  [13, 12],
+  [13, 14],
+  [15, 25],
+  [0, 17],
+  [9, 6],
+  [9, 10],
+  [0, 11],
+  [9, 6],
+  [6, 8],
+  [6, 9],
+  [0, 7],
+  [1, 15],
+  [2, 1],
+  [25, 35],
+  [12, 3],
+  [40, 32],
+  [4, 18],
+  [17, 14],
+  [21, 16],
+  [23, 39],
+  [19, 44],
+  [2, 13],
+  [20, 39],
+  [25, 43],
+  [14, 35],
+];
 const sets = [
   "🐸 🐶 🐱",
   "🥕 🍰 🍎",
@@ -182,7 +265,7 @@ export function deck(i, j) {
     return positions.map((p, n) =>
       item(
         "Where is the ball?",
-        "c" + (11 + n),
+        "line" + (25 + n),
         p,
         [p, ...shuffle(positions.filter((x) => x !== p)).slice(0, 2)],
         [
@@ -196,22 +279,10 @@ export function deck(i, j) {
       ),
     );
   if (i === 0)
-    return range(j ? 16 : 12).map((n) => {
-      const groups = [
-        [0, 4, 9],
-        [1, 13, 15],
-        [6, 7, 3],
-        [2, 14, 6],
-        [8, 10, 9],
-        [11, 0, 8],
-        [12, 1, 7],
-        [5, 4, 6],
-      ];
-      let pool = j ? groups.find((g) => g.includes(n)) : null;
-      let options = pool || [
-        n,
-        ...shuffle(range(16).filter((x) => x !== n)).slice(0, 2),
-      ];
+    return range(j ? 26 : 16).map((n) => {
+      let options = j
+        ? [n, ...near[n]]
+        : [n, ...shuffle(range(16).filter((x) => x !== n)).slice(0, 2)];
       return item(
         "Listen and choose",
         "w" + n,
@@ -228,33 +299,68 @@ export function deck(i, j) {
           word = parts.join(""),
           n = words.indexOf(word);
         if (i === 1)
-          return item(
+          return item(word, "tale8", n, [n, ...near[n]], parts.join(" · "), {
+            kind: "picture",
+            helpVoice: "w" + n,
             word,
-            "c2",
-            n,
-            [
-              n,
-              ...shuffle(range(26).filter((x) => x !== n && x !== 20)).slice(
-                0,
-                2,
+          });
+        return item(
+          "Build the word",
+          "w" + n,
+          word,
+          [
+            ...parts,
+            shuffle(
+              [
+                "sh",
+                "ch",
+                "ee",
+                "oo",
+                "ai",
+                "oa",
+                "i",
+                "e",
+                "o",
+                "a",
+                "s",
+                "t",
+              ].filter(
+                (x) =>
+                  !parts.includes(x) &&
+                  (j === 0
+                    ? x.length === 1
+                    : j === 1
+                      ? ["sh", "ch", "ck", "ng"].includes(x)
+                      : ["ee", "oo", "ai", "oa"].includes(x)),
               ),
-            ],
-            parts.join(" · "),
-            { kind: "picture", helpVoice: "w" + n, word },
-          );
-        return item("Build the word", "w" + n, word, parts, parts.join(" · "), {
-          kind: "spell",
-          parts,
-          icon: pictures[n],
-        });
+            )[0],
+          ],
+          parts.join(" · "),
+          {
+            kind: "spell",
+            parts,
+            icon: pictures[n],
+          },
+        );
       },
     );
   if (i === 3) {
     if (j < 2)
       return [
-        [0, 1, 4, 6, 7],
-        [2, 3, 5, 8, 9],
+        [0, 1, 4, 6, 7, 12, 13, 16, 17],
+        [2, 3, 5, 8, 9, 10, 11, 14, 15],
       ][j].map((n) => {
+        if (n >= 10) {
+          let k = n - 10;
+          return item(
+            "Listen to the story",
+            "tale" + k,
+            answers[k][0],
+            answers[k],
+            clues[k],
+            { kind: "story", story: moreStories[k] },
+          );
+        }
         let choices = sets[n].split(" ");
         return item(
           "Listen to the story",
@@ -266,21 +372,21 @@ export function deck(i, j) {
         );
       });
     if (j === 2)
-      return written.map((s) => {
+      return written.map((s, n) => {
         let parts = s.slice(0, -1).split(" ");
         return item(
           "Build a sentence",
-          "c3",
+          "line" + n,
           s,
           parts,
           "Start with “" + parts[0] + "”.",
           { kind: "sentence", parts },
         );
       });
-    return punctuation.map((s) =>
+    return punctuation.map((s, n) =>
       item(
         s.slice(0, -1) + " ___",
-        "c23",
+        "line" + (15 + n),
         s.at(-1),
         [".", "?"],
         s.endsWith("?") ? "It asks for an answer." : "It tells you something.",

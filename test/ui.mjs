@@ -56,6 +56,35 @@ try {
   await page.screenshot({ path: "/private/tmp/pip-home.jpg" });
   let read = () =>
     page.evaluate(() => JSON.parse(localStorage.getItem("pip.v1.0")));
+  for (let i = 0; i < 4; i++) {
+    await go("subject:0");
+    await go("game:" + i);
+    const original = await read();
+    await go("demo:" + i);
+    await go("play");
+    await go("hint");
+    if (i === 2) {
+      for (let p of ["sh", "p", "i"])
+        await page.getByRole("button", { name: p, exact: true }).click();
+      await go("check");
+      assert.equal(
+        await page.locator(".wordSlots b").first().innerText(),
+        "sh",
+      );
+      await go("undo");
+      for (let part of ["sh", "i", "p"])
+        await page
+          .locator(".block")
+          .getByText(part, { exact: true })
+          .or(page.getByRole("button", { name: part, exact: true }))
+          .first()
+          .dragTo(page.locator(".wordSlots"));
+      await go("check");
+      await go("next");
+    }
+    assert.deepEqual(await read(), original);
+    await go("home");
+  }
   await go("subject:1");
   await go("game:4");
   const before = await read();
@@ -75,6 +104,36 @@ try {
     let q = (await read())[l.id].current.q;
     if (l.j === 0)
       await page.screenshot({ path: "/private/tmp/pip-" + l.i + ".jpg" });
+    if (l.i < 4) {
+      for (const [width, height] of [
+        [768, 1024],
+        [390, 844],
+        [1024, 768],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await page
+          .locator(".choices")
+          .evaluate((el) =>
+            Promise.allSettled(
+              el.getAnimations({ subtree: true }).map((a) => a.finished),
+            ),
+          );
+        await page.screenshot({
+          path: "/private/tmp/en-" + l.id + "-" + width + ".jpg",
+        });
+        assert(
+          await page.locator(".choices button").evaluateAll((bs) =>
+            bs.every((el) => {
+              const r = el.getBoundingClientRect();
+              return (
+                r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight
+              );
+            }),
+          ),
+          l.id + " " + width,
+        );
+      }
+    }
     if (l.i === 4) {
       for (let [width, height] of [
         [768, 1024],
@@ -136,7 +195,7 @@ try {
   }
   await go("subject:0");
   await go("game:0");
-  await go("demo:0");
+  await go("dictionary");
   await go("hear:0");
   await go("home");
   await go("report");
@@ -191,6 +250,17 @@ try {
     await page.evaluate(
       async () =>
         (await fetch("voice/w0.mp3", { headers: { Range: "bytes=0-1" } }))
+          .status === 206,
+    ),
+  );
+  await go("home");
+  await go("game:3");
+  await go("level:3-0");
+  await page.waitForSelector(".storyBook");
+  assert(
+    await page.evaluate(
+      async () =>
+        (await fetch("voice/tale0.mp3", { headers: { Range: "bytes=0-1" } }))
           .status === 206,
     ),
   );

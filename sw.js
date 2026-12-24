@@ -1,7 +1,11 @@
-const cacheName = "pip-island-1.1.0-1";
+const cacheName = "pip-island-1.2.0-1";
 const paths = [
   "./",
   "index.html",
+  "english.css",
+  "english.mjs",
+  "art/worlds.webp",
+  "art/icons3.webp",
   "farm.css",
   "farm.mjs",
   "art/orchard.webp",
@@ -24,6 +28,8 @@ const paths = [
   "art/eng.webp",
   "art/cards.webp",
   ...Object.entries({
+    tale: 12,
+    line: 30,
     pick: 9,
     ten: 10,
     twenty: 18,

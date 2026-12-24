@@ -1,4 +1,5 @@
 import {
+  names,
   games,
   levels,
   words,
@@ -33,7 +34,15 @@ function save() {
       "Storage full. Keep this page open and export your progress.";
   }
 }
+import { english, promptVoice } from "./english.mjs";
 import { orchard, react, farmVoice } from "./farm.mjs";
+for (const ev of ["playing", "ended", "pause", "error"])
+  player.addEventListener(ev, () =>
+    $(".enGame")?.classList.toggle(
+      "listening",
+      !player.paused && !player.ended && !player.error,
+    ),
+  );
 function sound(code) {
   player.pause();
   player.src = "voice/" + code + ".mp3";
@@ -237,7 +246,7 @@ function family(settings = false) {
         .join("") +
       "</div><p>Progress stays in this browser. Clearing site data removes it. No sign-in or cloud sync.</p>" +
       (settings
-        ? "<h3>Version 1.1.0</h3>" +
+        ? "<h3>Version 1.2.0</h3>" +
           btn("Export progress", "export") +
           btn("Delete Account", "delete", "danger") +
           "<p>This deletes only the selected local profile.</p>"
@@ -336,6 +345,7 @@ function begin() {
   ({ q, errors, help, move } = state.current);
   won = false;
   if (!q.practice) save();
+  if (level.i < 4) q.voice = promptVoice(q, level);
   if (level.i === 4) q.voice = farmVoice(q);
   draw("new");
   sound(q.voice);
@@ -344,18 +354,17 @@ function position(p) {
   return '<span class="scene ' + p + '"><i>📦</i><b>⚽</b></span>';
 }
 function art(n) {
-  if (n < 0) return "🐷";
+  if (n < 0) n = 32;
   let i = n % 16;
   return (
     '<span class="tileArt" style="background-image:url(art/icons' +
-    (n >= 16 ? "2" : "") +
+    (n >= 32 ? "3" : n >= 16 ? "2" : "") +
     ".webp);background-position:" +
     ((i % 4) * 100) / 3 +
     "% " +
     (Math.floor(i / 4) * 100) / 3 +
     '%" role="img" aria-label="' +
-    (words[n] ||
-      ["carrot", "cake", "pear", "bread", "cheese", "rabbit"][n - 26]) +
+    names[n] +
     '"></span>'
   );
 }
@@ -504,6 +513,22 @@ function controls() {
   );
 }
 function draw(event, from) {
+  if (level.i < 4)
+    return english({
+      root,
+      level,
+      btn,
+      speaker,
+      q,
+      round,
+      remaining,
+      move,
+      won,
+      help,
+      event,
+      from,
+      art,
+    });
   if (level.i === 4)
     return orchard({
       root,
@@ -581,9 +606,17 @@ function check(ok) {
     let delta = q.answer - total();
     errors++;
     help = Math.max(help, Math.min(2, errors));
-    if (level.i !== 4) move = [];
+    if (level.i < 4 && q.parts) {
+      const wrong = move.findIndex((x, i) => x !== q.parts[i]);
+      if (wrong >= 0) move = move.slice(0, wrong);
+    }
+    if (level.i > 4) move = [];
     if (q.kind === "gems") move = Array(q.take).fill(1);
     persist();
+    if (level.i < 4) {
+      draw("error");
+      return sound(level.i === 1 ? "w" + q.answer : q.voice);
+    }
     if (level.i === 4) return draw("error");
     draw();
     $(".play").classList.add("retry");
@@ -630,6 +663,12 @@ function check(ok) {
   update(state, independent, now);
   save();
   draw();
+  if (level.i < 4) {
+    player.pause();
+    if (q.kind === "picture") return sound("w" + q.answer);
+    if (q.kind !== "story") return sound(q.voice);
+    return;
+  }
   if (level.i === 4) {
     player.pause();
     return;
@@ -672,6 +711,21 @@ function action(id, from) {
       localStorage.setItem(key() + ".subject", subject);
       return home();
     case "demo":
+      if (+arg < 4) {
+        level = levels.find((l) => l.id === arg + "-" + [0, 1, 1, 0][+arg]);
+        const example = deck(level.i, level.j)[[0, 1, 1, 5][+arg]];
+        state = {
+          current: {
+            q: { ...example, practice: true },
+            errors: 0,
+            help: 0,
+            move: [],
+            plays: 0,
+          },
+        };
+        round = remaining = 1;
+        return begin();
+      }
       if (+arg === 4) {
         level = levels.find((l) => l.id === "4-1");
         state = {
@@ -738,16 +792,22 @@ function action(id, from) {
         state.current.plays++;
         if (!q.practice) save();
       }
-      return sound(q.voice);
+      return sound(won && q.kind === "picture" ? "w" + q.answer : q.voice);
     case "hint":
       if (won) return;
       help = Math.min(2, help + 1);
       persist();
       draw();
-      return sound(level.i === 4 ? q.voice : q.helpVoice || q.voice);
+      return sound(
+        level.i === 1
+          ? "w" + q.answer
+          : level.i <= 4
+            ? q.voice
+            : q.helpVoice || q.voice,
+      );
     case "next":
       if (!won) return;
-      if (q.practice) return map(4);
+      if (q.practice) return map(level.i);
       if (remaining) return begin();
       {
         let wins = state.log.slice(-round).filter((x) => x.ok).length;
@@ -775,6 +835,7 @@ function action(id, from) {
   if (won) return;
   if (cmd === "pick") {
     let x = q.options[+arg];
+    if (q.parts && move.includes(x)) return;
     if (!q.parts && !["farm", "money"].includes(q.kind))
       return check(x === q.answer);
     if (
@@ -793,7 +854,7 @@ function action(id, from) {
       q.parts ? move.join("|") === q.parts.join("|") : total() === q.answer,
     );
   persist();
-  if (level.i === 4) return draw(cmd, from);
+  if (level.i <= 4) return draw(cmd, from);
   draw();
   if (cmd === "pick" || cmd === "gem") {
     let target = $(".centre");
@@ -865,6 +926,7 @@ root.onpointerup = (e) => {
 };
 root.onclick = (e) => {
   let t = e.target.closest("button");
+  if (!t && e.target.closest(".enFocus") && $(".wave")) return action("play");
   if (t && !t.dataset.ignore) {
     const r = t.getBoundingClientRect();
     action(t.dataset.id, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
