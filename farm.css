@@ -1,0 +1,526 @@
+/* Each sheet cell keeps the original aspect ratio. Crop around the subject. */
+.card .picture,
+.intro .picture {
+  position: relative;
+  overflow: hidden;
+  background-image: none;
+}
+.picture::before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 1;
+  top: 50%;
+  left: 0;
+  translate: 0 -50%;
+  background: url(art/eng.webp) no-repeat;
+  background-position: inherit;
+  background-size: 200% auto;
+}
+.picture.math::before {
+  background-image: url(art/cards.webp);
+}
+.picture.eng::before,
+.picture.math::before {
+  background-position: inherit;
+}
+.intro .picture {
+  flex: none;
+}
+.tileArt {
+  background-size: 400% auto;
+  flex-shrink: 0;
+}
+.play:before {
+  background-size: 200% auto;
+  background-repeat: no-repeat;
+}
+.play {
+  container-type: inline-size;
+}
+.play:before {
+  inset: 50% auto auto 50%;
+  width: max(108cqw, 75svh);
+  height: auto;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.hero .pip img {
+  object-fit: contain;
+}
+.orchard {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  background: #9adbff;
+  color: #fff8dc;
+  --t: min(1dvh, 1.23vw);
+  --size: clamp(52px, 8.4vmin, 86px);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.sky {
+  position: absolute;
+  inset: 0;
+  background: url(art/orchard.webp) center 58% / cover;
+  z-index: -2;
+}
+.orchardHud,
+.instruction,
+.farmBar,
+.crates {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.4vw;
+}
+.orchardHud {
+  position: absolute;
+  inset: max(2%, env(safe-area-inset-top)) 3% auto;
+  justify-content: space-between;
+  z-index: 6;
+}
+.orchard .round,
+.progress,
+.instruction,
+.label {
+  background: linear-gradient(#174a89, #082447);
+  border: 3px solid #fff4ce;
+  box-shadow:
+    0 4px 0 #0b2451,
+    0 8px 14px #001b4050;
+  border-radius: 80px;
+}
+.orchard .round {
+  width: var(--size);
+  height: var(--size);
+  font-size: calc(var(--size) * 0.51);
+  background: linear-gradient(#4098ff, #174ec9);
+  flex: none;
+}
+.instruction {
+  font-size: clamp(21px, 4.2vmin, 56px);
+  font-weight: 1000;
+  padding: 0.16em;
+  min-width: 54%;
+  justify-content: space-between;
+  line-height: 1.05;
+}
+.instruction .round {
+  width: calc(0.9 * var(--size));
+  height: calc(0.9 * var(--size));
+  background: linear-gradient(#ffcf38, #fb8100);
+  box-shadow: none;
+}
+.progress {
+  font-size: clamp(16px, 3vmin, 32px);
+  padding: 0.35em 0.7em;
+  white-space: nowrap;
+}
+.orchard button {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+.bough {
+  display: contents;
+}
+.onTree,
+.farmer {
+  position: absolute;
+  box-shadow: none;
+  border: none;
+  padding: 0;
+  background: transparent;
+  aspect-ratio: 1;
+  min-height: 0;
+  min-width: 0;
+  transition: none;
+  line-height: 1;
+}
+.orchard .onTree {
+  touch-action: none;
+  z-index: 3;
+  width: clamp(60px, min(13vw, 18dvh), 240px);
+  filter: drop-shadow(2px 6px 5px #43200870);
+}
+.onTree img {
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  animation: sway 4s ease-in-out infinite;
+  transform-origin: 60% 8%;
+}
+.apple0 {
+  left: 4%;
+  top: 19%;
+}
+.apple1 {
+  left: 19%;
+  top: 23%;
+}
+.apple2 {
+  left: 34%;
+  top: 16%;
+}
+.apple3 {
+  left: 11%;
+  top: 39%;
+}
+.apple1 img {
+  animation-delay: -2s;
+}
+.apple2 img {
+  animation-delay: -1s;
+}
+.apple3 img {
+  animation-delay: -3s;
+}
+@keyframes sway {
+  0%,
+  100% {
+    rotate: -4deg;
+  }
+  50% {
+    rotate: 6deg;
+  }
+}
+.farmer {
+  right: 2%;
+  bottom: 23%;
+  width: min(44vw, 60dvh);
+  filter: drop-shadow(0 8px 5px #48140455);
+  z-index: 1;
+}
+.farmer i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url(art/poses.webp) 0 0/200% auto no-repeat;
+  pointer-events: none;
+}
+.farmer[data-pose="laugh"] i {
+  background-position: 100% 0;
+}
+.farmer[data-pose="surprise"] i {
+  background-position: 0 100%;
+}
+.farmer[data-pose="victory"] i {
+  background-position: 100% 100%;
+}
+.produce {
+  position: absolute;
+  bottom: 14%;
+  left: 3%;
+  width: 64%;
+  z-index: 2;
+}
+.crates {
+  position: relative;
+  gap: 0.7vw;
+}
+.crate {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.35vmin;
+  padding: 1.1vmin;
+  width: min(55vw, 59dvh);
+  border: 1.15vmin solid #cc7833;
+  border-radius: 2.3vmin;
+  background: repeating-linear-gradient(
+    0deg,
+    #f9ce86 0,
+    #efb465 3.6vmin,
+    #d9994e 3.75vmin
+  );
+  box-shadow:
+    inset 0 3px 9px #6638029c,
+    0 0 0 3px #ffdf9a,
+    0 1.2vmin 0 #84421f,
+    0 2vmin 1.8vmin #501e0780;
+}
+.cell {
+  position: relative;
+  aspect-ratio: 1;
+  background: #9e4d171e;
+  border-radius: 50%;
+  min-width: 0;
+}
+.cell img {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 4;
+  filter: drop-shadow(1px 3px 2px #6a29178c);
+}
+.given img {
+  filter: hue-rotate(88deg) saturate(0.83) brightness(1.28)
+    drop-shadow(1px 3px 2px #5e29277a);
+}
+.needed {
+  outline: 3px dashed #fffbea;
+  outline-offset: -2px;
+  background: #ffeb7761;
+}
+.extra {
+  outline: 4px dashed #a41229;
+}
+.overflow {
+  position: absolute;
+  top: 0;
+  right: -0.5em;
+  background: #b63613;
+  padding: 0.3em;
+  border-radius: 2em;
+}
+.label {
+  display: inline-block;
+  padding: 0.36em 1em;
+  margin-bottom: 1.5vmin;
+  font-size: clamp(17px, 2.9vmin, 36px);
+}
+.two .produce {
+  width: 73%;
+}
+.two .farmer {
+  bottom: 31%;
+  width: min(39vw, 52dvh);
+}
+.two .crate {
+  width: min(34vw, 53dvh);
+}
+.two .crates {
+  gap: 2vw;
+}
+.farmBar {
+  position: absolute;
+  bottom: max(2.4%, env(safe-area-inset-bottom));
+  left: 0;
+  width: 100%;
+  z-index: 3;
+}
+.farmBar button {
+  font-size: clamp(18px, 3.5vmin, 40px);
+  padding: 0.25em 1em;
+  min-height: clamp(45px, 8dvh, 90px);
+}
+.farmBar .number {
+  font-size: clamp(23px, 4.4vmin, 46px);
+  min-width: 16vw;
+  border-radius: 30px;
+}
+.farmBar button:disabled {
+  opacity: 0.78;
+}
+.harvested .label {
+  background: #157b29;
+}
+.harvested .onTree {
+  opacity: 0;
+}
+.paper {
+  position: absolute;
+  top: 76%;
+  width: 1.45vmin;
+  height: 2.4vmin;
+  pointer-events: none;
+  z-index: 8;
+}
+@media (max-aspect-ratio: 1/1) {
+  .sky {
+    background-position: 18% center;
+  }
+  .produce,
+  .two .produce {
+    left: 2%;
+    width: 96%;
+    bottom: 15%;
+  }
+  .crate {
+    width: min(84vw, 57dvh);
+  }
+  .two .crate {
+    width: 46vw;
+  }
+  .farmer,
+  .two .farmer {
+    bottom: 46%;
+    right: 1%;
+    width: 47vw;
+  }
+  .orchard .onTree {
+    width: 20vw;
+  }
+  .apple0 {
+    top: 16%;
+  }
+  .apple1 {
+    left: 27%;
+    top: 18%;
+  }
+  .apple2 {
+    left: 5%;
+    top: 32%;
+  }
+  .apple3 {
+    left: 30%;
+    top: 34%;
+  }
+  .orchardHud {
+    left: 1.5%;
+    right: 1.5%;
+  }
+  .instruction {
+    font-size: clamp(16px, 3.7vw, 38px);
+    flex: 1;
+  }
+  .quiz .farmer {
+    right: 23%;
+    width: 54vw;
+  }
+}
+@media (max-width: 550px) {
+  .orchardHud {
+    gap: 4px;
+  }
+  .progress {
+    position: absolute;
+    right: 3%;
+    top: 125%;
+  }
+  .instruction {
+    font-size: 5vw;
+  }
+  .orchard .round {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .orchard .onTree {
+    width: 23vw;
+  }
+  .farmer,
+  .two .farmer {
+    bottom: 44%;
+  }
+  .two .produce {
+    bottom: 13%;
+  }
+  .two .crates {
+    flex-direction: column;
+    gap: 1.65vh;
+  }
+  .two .crate {
+    width: min(62vw, 31vh);
+  }
+  .label {
+    font-size: 16px;
+  }
+  .farmBar {
+    gap: 3vw;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .orchard .round {
+    min-height: 38px;
+    min-width: 38px;
+    width: 40px;
+    height: 40px;
+  }
+  .label {
+    margin-bottom: 1vh;
+    font-size: 14px;
+  }
+  .farmBar button {
+    min-height: 36px;
+    padding: 0.12em 0.8em;
+  }
+  .produce,
+  .two .produce {
+    bottom: 17%;
+  }
+  .two .crate {
+    width: 46dvh;
+  }
+  .orchard .onTree {
+    width: 15dvh;
+  }
+  .apple3 {
+    top: 36%;
+  }
+  .crate {
+    width: 48dvh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .onTree img {
+    animation: none;
+  }
+}
+
+.orchard .farmer {
+  display: block;
+  height: auto;
+  aspect-ratio: 1;
+}
+.farmer i {
+  position: absolute;
+  inset: 0;
+  display: block;
+  height: auto;
+}
+.card .picture {
+  aspect-ratio: 1.16;
+}
+.card .picture:before {
+  top: 0;
+  translate: none;
+}
+.cards {
+  max-width: min(1160px, 126svh);
+}
+.apple3 {
+  left: 7%;
+  top: 37%;
+}
+@media (max-aspect-ratio: 1/1) {
+  .apple3 {
+    left: 30%;
+    top: 34%;
+  }
+}
+@media (min-aspect-ratio: 16/10) {
+  .sky {
+    background-position: center 51%;
+  }
+  .apple3 {
+    left: 5%;
+  }
+}
+.orchard:not(.quiz) .bough::before {
+  content: "";
+  position: absolute;
+  top: 5%;
+  left: -7%;
+  width: 56%;
+  aspect-ratio: 1.5;
+  background: url(art/leaves.webp) center/contain no-repeat;
+  pointer-events: none;
+}
+@media (max-aspect-ratio: 1/1) {
+  .orchard:not(.quiz) .bough::before {
+    width: 72%;
+    top: 10%;
+  }
+}
+@media (max-width: 550px) {
+  .farmBar .number {
+    padding: 0.25em 0.5em;
+    min-width: 19vw;
+  }
+}

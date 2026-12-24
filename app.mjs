@@ -33,6 +33,7 @@ function save() {
       "Storage full. Keep this page open and export your progress.";
   }
 }
+import { orchard, react, farmVoice } from "./farm.mjs";
 function sound(code) {
   player.pause();
   player.src = "voice/" + code + ".mp3";
@@ -236,7 +237,7 @@ function family(settings = false) {
         .join("") +
       "</div><p>Progress stays in this browser. Clearing site data removes it. No sign-in or cloud sync.</p>" +
       (settings
-        ? "<h3>Version 1.0.0</h3>" +
+        ? "<h3>Version 1.1.0</h3>" +
           btn("Export progress", "export") +
           btn("Delete Account", "delete", "danger") +
           "<p>This deletes only the selected local profile.</p>"
@@ -334,8 +335,9 @@ function begin() {
   }
   ({ q, errors, help, move } = state.current);
   won = false;
-  save();
-  draw();
+  if (!q.practice) save();
+  if (level.i === 4) q.voice = farmVoice(q);
+  draw("new");
   sound(q.voice);
 }
 function position(p) {
@@ -501,7 +503,22 @@ function controls() {
       : "")
   );
 }
-function draw() {
+function draw(event, from) {
+  if (level.i === 4)
+    return orchard({
+      root,
+      btn,
+      speaker,
+      q,
+      round,
+      remaining,
+      move,
+      won,
+      help,
+      errors,
+      event,
+      from,
+    });
   const good = won
     ? (errors || help ? "Together! " : "Brilliant! ") +
       (q.kind === "picture"
@@ -556,7 +573,7 @@ function draw() {
 }
 function persist() {
   Object.assign(state.current, { move, help, errors });
-  save();
+  if (!q.practice) save();
 }
 function check(ok) {
   if (won) return;
@@ -564,9 +581,10 @@ function check(ok) {
     let delta = q.answer - total();
     errors++;
     help = Math.max(help, Math.min(2, errors));
-    move = [];
+    if (level.i !== 4) move = [];
     if (q.kind === "gems") move = Array(q.take).fill(1);
     persist();
+    if (level.i === 4) return draw("error");
     draw();
     $(".play").classList.add("retry");
     if (["farm", "money"].includes(q.kind))
@@ -580,6 +598,10 @@ function check(ok) {
   }
   won = true;
   remaining--;
+  if (q.practice) {
+    player.pause();
+    return draw();
+  }
   let independent = !errors && !help,
     now = Date.now();
   state.last = now;
@@ -608,6 +630,10 @@ function check(ok) {
   update(state, independent, now);
   save();
   draw();
+  if (level.i === 4) {
+    player.pause();
+    return;
+  }
   sound(q.kind === "picture" ? "w" + q.answer : "c17");
   for (let i = 0; i < 22; i++) {
     let f = document.createElement("i");
@@ -623,9 +649,11 @@ function check(ok) {
     setTimeout(() => f.remove(), 1700);
   }
 }
-function action(id) {
+function action(id, from) {
   const [cmd, arg] = id.split(":");
   switch (cmd) {
+    case "tickle":
+      return react(Math.random() < 0.5 ? "laugh" : "surprise");
     case "pip":
       $(".pip").animate(
         [
@@ -644,6 +672,20 @@ function action(id) {
       localStorage.setItem(key() + ".subject", subject);
       return home();
     case "demo":
+      if (+arg === 4) {
+        level = levels.find((l) => l.id === "4-1");
+        state = {
+          current: {
+            q: { ...deck(4, 1).find((x) => x.start === 7), practice: true },
+            errors: 0,
+            help: 1,
+            move: [],
+            plays: 0,
+          },
+        };
+        round = remaining = 1;
+        return begin();
+      }
       return lesson(+arg);
     case "game":
       return map(+arg);
@@ -694,7 +736,7 @@ function action(id) {
     case "play":
       if (state.current) {
         state.current.plays++;
-        save();
+        if (!q.practice) save();
       }
       return sound(q.voice);
     case "hint":
@@ -702,9 +744,10 @@ function action(id) {
       help = Math.min(2, help + 1);
       persist();
       draw();
-      return sound(q.helpVoice || q.voice);
+      return sound(level.i === 4 ? q.voice : q.helpVoice || q.voice);
     case "next":
       if (!won) return;
+      if (q.practice) return map(4);
       if (remaining) return begin();
       {
         let wins = state.log.slice(-round).filter((x) => x.ok).length;
@@ -737,7 +780,7 @@ function action(id) {
     if (
       (q.parts && move.length >= q.parts.length) ||
       (q.kind === "farm" && move.length >= q.end - q.start + 2) ||
-      move.length >= 20
+      (q.kind !== "farm" && move.length >= 20)
     )
       return;
     move.push(x);
@@ -750,6 +793,7 @@ function action(id) {
       q.parts ? move.join("|") === q.parts.join("|") : total() === q.answer,
     );
   persist();
+  if (level.i === 4) return draw(cmd, from);
   draw();
   if (cmd === "pick" || cmd === "gem") {
     let target = $(".centre");
@@ -783,13 +827,15 @@ function action(id) {
 }
 let drag;
 root.onpointerdown = (e) => {
-  let t = e.target.closest(".pick:not(:disabled)");
+  if (drag || !e.isPrimary) return;
+  let t = e.target.closest(".pick:not(:disabled),.onTree:not(:disabled)");
   if (!t) return;
-  drag = { t, x: e.clientX, y: e.clientY };
+  delete t.dataset.ignore;
+  drag = { t, id: e.pointerId, x: e.clientX, y: e.clientY };
   t.setPointerCapture(e.pointerId);
 };
 root.onpointermove = (e) => {
-  if (!drag) return;
+  if (!drag || e.pointerId !== drag.id) return;
   let x = e.clientX - drag.x,
     y = e.clientY - drag.y;
   if (Math.hypot(x, y) > 10) {
@@ -803,19 +849,26 @@ root.onpointercancel = () => {
   drag = null;
 };
 root.onpointerup = (e) => {
-  if (!drag) return;
+  if (!drag || e.pointerId !== drag.id) return;
   let { t, moved } = drag;
   root.onpointercancel();
   if (moved) {
     t.dataset.ignore = "1";
     setTimeout(() => delete t.dataset.ignore, 350);
-    if (document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-drop]"))
-      action(t.dataset.id);
+    t.style.pointerEvents = "none";
+    let dropped = document
+      .elementFromPoint(e.clientX, e.clientY)
+      ?.closest("[data-drop]");
+    t.style.pointerEvents = "";
+    if (dropped) action(t.dataset.id, { x: e.clientX, y: e.clientY });
   }
 };
 root.onclick = (e) => {
   let t = e.target.closest("button");
-  if (t && !t.dataset.ignore) action(t.dataset.id);
+  if (t && !t.dataset.ignore) {
+    const r = t.getBoundingClientRect();
+    action(t.dataset.id, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+  }
 };
 home();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");

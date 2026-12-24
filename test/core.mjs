@@ -10,6 +10,16 @@ for (let n = 0; n < 50; n++)
       count++;
       assert(existsSync("voice/" + q.voice + ".mp3"), q.voice);
       assert(new Set(q.options).size === q.options.length, q.prompt);
+      if (l.i === 4) {
+        assert.equal(
+          q.voice,
+          l.j === 0
+            ? "pick" + (q.answer - 2)
+            : (l.j === 1 ? "ten" : "twenty") +
+                ((l.j === 1 ? 10 : 20) - q.answer),
+        );
+        if (l.j === 3) assert.equal(q.options.length, 4);
+      }
       if (q.parts)
         assert.equal(
           q.parts.join(q.kind === "spell" ? "" : " ") +

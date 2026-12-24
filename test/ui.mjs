@@ -56,6 +56,18 @@ try {
   await page.screenshot({ path: "/private/tmp/pip-home.jpg" });
   let read = () =>
     page.evaluate(() => JSON.parse(localStorage.getItem("pip.v1.0")));
+  await go("subject:1");
+  await go("game:4");
+  const before = await read();
+  await go("demo:4");
+  for (let i = 0; i < 4; i++) await go("pick:0");
+  await go("check");
+  assert.equal(await page.locator(".overflow").innerText(), "+ 1");
+  await go("undo");
+  await go("check");
+  await go("next");
+  assert.deepEqual(await read(), before);
+  await go("home");
   for (let l of levels) {
     await go("subject:" + Math.floor(l.i / 4));
     await go("game:" + l.i);
@@ -63,6 +75,42 @@ try {
     let q = (await read())[l.id].current.q;
     if (l.j === 0)
       await page.screenshot({ path: "/private/tmp/pip-" + l.i + ".jpg" });
+    if (l.i === 4) {
+      for (let [width, height] of [
+        [768, 1024],
+        [390, 844],
+        [1180, 820],
+        [1024, 768],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await page.screenshot({
+          path: "/private/tmp/apple-" + l.j + "-" + width + ".jpg",
+        });
+        assert(
+          await page
+            .locator(".farmer i")
+            .evaluate((el) => el.offsetHeight > 100),
+        );
+        assert(
+          await page
+            .locator(".farmBar button")
+            .first()
+            .evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight),
+        );
+      }
+      await go("tickle");
+      assert(
+        ["laugh", "surprise"].includes(
+          await page.locator(".farmer").getAttribute("data-pose"),
+        ),
+      );
+      if (l.j === 0) {
+        const a = page.locator(".apple1");
+        await a.dragTo(page.locator(".crate"));
+        assert.equal((await read())[l.id].current.move.length, 1);
+        await go("undo");
+      }
+    }
     if (l.id === "0-0") {
       await go("pick:" + q.options.findIndex((x) => x !== q.answer));
       await page.reload();

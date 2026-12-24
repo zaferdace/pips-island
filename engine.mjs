@@ -292,11 +292,11 @@ export function deck(i, j) {
       return range(15).map((n) => {
         let a = 3 + n,
           b = 20 - a;
-        return numeric(
-          "20 = ? + " + b,
-          "c21",
+        return item(
+          b + " + ? = 20",
+          "twenty" + b,
           a,
-          20,
+          [...new Set([a, a - 1, a + 1, b, 20])].slice(0, 4),
           "Count on from " + b + " to 20.",
           { icon: "🍏".repeat(b) },
         );
@@ -306,7 +306,7 @@ export function deck(i, j) {
         end = j === 1 ? 10 : j === 2 ? 20 : n + 2;
       return item(
         j ? start + " + ? = " + end : "Pick " + end + " apples",
-        "c" + (j ? 21 : 5),
+        j === 0 ? "pick" + n : (j === 1 ? "ten" : "twenty") + start,
         end - start,
         [1],
         "Add one apple for each empty space.",

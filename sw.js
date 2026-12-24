@@ -1,7 +1,16 @@
-const cacheName = "pip-island-1.0.0-3";
+const cacheName = "pip-island-1.1.0-1";
 const paths = [
   "./",
   "index.html",
+  "farm.css",
+  "farm.mjs",
+  "art/orchard.webp",
+  "art/fruit.webp",
+  "art/leaves.webp",
+  "art/poses.webp",
+  "voice/party.mp3",
+  "voice/plop.mp3",
+  "voice/spring.mp3",
   "app.mjs",
   "engine.mjs",
   "style.css",
@@ -14,7 +23,14 @@ const paths = [
   "art/icon.png",
   "art/eng.webp",
   "art/cards.webp",
-  ...Object.entries({ w: 26, c: 24, s: 10 }).flatMap(([k, n]) =>
+  ...Object.entries({
+    pick: 9,
+    ten: 10,
+    twenty: 18,
+    w: 26,
+    c: 24,
+    s: 10,
+  }).flatMap(([k, n]) =>
     Array.from({ length: n }, (_, i) => "voice/" + k + i + ".mp3"),
   ),
 ];
